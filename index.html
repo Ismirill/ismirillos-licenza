@@ -3,22 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Licenza IsMirillOS</title>
+<title>IsMirillOS</title>
 <link rel="icon" href="icona.png">
 <link rel="stylesheet" href="stile.css">
 </head>
 <body>
 <header>
   <img src="logo.png" alt="IsMirill OS" width="104" height="104">
-  <div class="nome"><h1 data-t="titolo">Licenza IsMirillOS</h1><p data-t="per"></p></div>
+  <div class="nome"><h1 data-t="titolo">IsMirillOS</h1><p data-t="per"></p></div>
   <select id="lingua"><option value="it">Italiano</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="pt">Português</option></select>
 </header>
 <main>
+  <section>
+    <h2 data-t="fw"></h2>
+    <div id="versioni" role="status"></div>
+    <h3 data-t="fw_come"></h3>
+    <ol><li data-t="fw_1"></li><li data-t="fw_2"></li><li data-t="fw_3"></li></ol>
+    <p class="nota" data-t="fw_beta"></p>
+  </section>
   <section class="primo">
-    <p class="intro" data-t="intro"></p>
+    <div class="testo"><h2 data-t="licenza"></h2><p data-t="intro"></p></div>
     <div class="modulo">
       <label for="codice" data-t="codice"></label>
       <input id="codice" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="XXXX-XXXX-XXXX-XXXX" aria-describedby="esito">

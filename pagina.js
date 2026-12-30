@@ -1,7 +1,7 @@
 (function () {
 "use strict";
 const $ = i => document.getElementById(i), I = window.IMPOSTAZIONI, ALFA = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-let l = 0, file = null;
+let l = 0, file = null, elenco = null;      /* elenco: null = in arrivo, false = errore */
 const t = k => window.TESTI[k][l];
 /* come lic161.c: O=0, I e L=1; il sedicesimo carattere e' di controllo (Luhn mod 32) */
 const pulisci = s => s.toUpperCase().replace(/^\s*X50D-NEO\s+/, "").replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-HJKMNP-TV-Z]/g, "").slice(0, 16);
@@ -37,10 +37,25 @@ function stato() {
   if (ok) riga(t(file.codice === s ? "f_si" : "f_altro"), file.codice === s ? "si" : "no");
   riga(t("f_nota"));
 }
+function scheda(v, grande) {
+  const d = document.createElement("div"), h = document.createElement("p"), n = document.createElement("p"), a = document.createElement("a"), s = document.createElement("p"), g = window.LINGUE[l];
+  h.className = "ver"; h.textContent = v.nome + " · " + new Date(v.data + "T12:00:00").toLocaleDateString(g, { day: "numeric", month: "long", year: "numeric" });
+  n.textContent = (v.novita || {})[g] || ""; a.className = "bottone" + (grande ? "" : " chiaro"); a.href = v.pkg.url;
+  a.textContent = t("fw_scarica") + " · " + Math.round(v.pkg.byte / 1e6) + " MB"; s.className = "nota sha"; s.textContent = "SHA-256 " + v.pkg.sha256; d.className = "scheda"; d.append(h, n, a, s); return d;
+}
+function versioni() {
+  const q = $("versioni"); q.replaceChildren(); if (elenco === null) return;
+  if (!elenco || !elenco.length) { const p = document.createElement("p"); p.textContent = t(elenco ? "fw_vuoto" : "fw_errore"); q.append(p); return; }
+  q.append(scheda(elenco[0], true)); if (elenco.length < 2) return;
+  const d = document.createElement("details"), s = document.createElement("summary"); s.textContent = t("fw_prima"); d.append(s, ...elenco.slice(1).map(v => scheda(v, false))); q.append(d);
+}
+/* versioni.json: lo stesso elenco servira' all'aggiornamento dell'X50D via rete. Solo collegamenti al nostro deposito. */
+fetch("versioni.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.json(); })
+  .then(j => { elenco = j.versioni.filter(v => v.pkg && v.pkg.url.startsWith("https://github.com/Ismirill/")).sort((a, b) => b.numero - a.numero); }).catch(() => { elenco = false; }).then(versioni);
 function lingua(n) {
   l = n; document.documentElement.lang = window.LINGUE[l]; document.title = t("titolo");
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
-  $("lingua").value = window.LINGUE[l]; $("lingua").setAttribute("aria-label", t("lingua")); stato();
+  $("lingua").value = window.LINGUE[l]; $("lingua").setAttribute("aria-label", t("lingua")); stato(); versioni();
 }
 $("codice").addEventListener("input", e => { const c = e.target, fine = c.selectionStart === c.value.length; if (fine || c.value.length > 19) c.value = forma(pulisci(c.value)); stato(); });
 $("codice").addEventListener("blur", e => { e.target.value = forma(pulisci(e.target.value)); });
